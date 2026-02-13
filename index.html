@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Serenia | Intelligent Care</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- ESTÉTICA "SERENIA PRO" --- */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #1e293b;
+        }
+
+        .serif { font-family: 'Playfair Display', serif; }
+
+        /* Frame del Dispositivo */
+        .app-frame {
+            width: 100%;
+            max-width: 420px;
+            height: 100vh;
+            max-height: 900px;
+            background: #ffffff;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 640px) {
+            .app-frame { border-radius: 44px; height: 95vh; border: 8px solid #fff; }
+        }
+
+        /* Glassmorphism */
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Burbujas */
+        .bubble-bot {
+            background: #f8fafc;
+            color: #334155;
+            border-radius: 20px 20px 20px 4px;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+        }
+        .bubble-user {
+            background: #4f46e5;
+            color: white;
+            border-radius: 20px 20px 4px 20px;
+            box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.1), 0 2px 4px -1px rgba(79, 70, 229, 0.06);
+        }
+
+        /* Tarjetas de Ejercicio Inteligentes */
+        .smart-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-left: 4px solid #4f46e5;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Animaciones */
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; opacity: 0; transform: translateY(10px); }
+        @keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* SOS Modal */
+        .sos-overlay { background: rgba(255,255,255,0.95); backdrop-filter: blur(5px); z-index: 50; }
+
+        /* Typing Dot */
+        .typing-dot {
+            width: 5px; height: 5px; background: #94a3b8; border-radius: 50%;
+            display: inline-block; margin: 0 2px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div class="app-frame">
+        
+        <header class="glass-header absolute top-0 w-full z-20 px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 border border-indigo-100">
+                    <i data-lucide="sparkles" size="16"></i>
+                </div>
+                <h1 class="text-lg font-bold text-slate-800 tracking-tight serif italic">Serenia</h1>
+            </div>
+            <button onclick="toggleSOS()" class="group flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 text-slate-500 border border-slate-200 hover:bg-red-50 hover:text-red-500 hover:border-red-100 transition-all text-[11px] font-bold tracking-wider uppercase">
+                Ayuda <i data-lucide="phone" size="12" class="group-hover:animate-pulse"></i>
+            </button>
+        </header>
+
+        <div id="scroll-content" class="flex-1 overflow-y-auto pt-24 pb-32 px-5 scroll-smooth bg-white">
+            
+            <div class="mb-8 fade-in">
+                <div class="bg-gradient-to-br from-white to-slate-50 rounded-[32px] p-6 shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] border border-white relative overflow-hidden">
+                    
+                    <div class="flex justify-between items-end mb-4 relative z-10">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Estado Emocional</p>
+                            <h2 class="text-2xl font-bold text-slate-700 serif" id="status-text">Calma</h2>
+                        </div>
+                        <div id="risk-badge" class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold border border-emerald-100 flex items-center gap-1.5 transition-colors duration-500">
+                            <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                            </span>
+                            Estable
+                        </div>
+                    </div>
+                    
+                    <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden relative z-10">
+                        <div id="risk-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-1000" style="width: 10%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="chat-feed" class="space-y-6">
+                <div class="flex flex-col items-start fade-in" style="animation-delay: 0.1s;">
+                    <div class="flex items-center gap-2 mb-1.5 pl-1">
+                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Serenia AI</span>
+                    </div>
+                    <div class="bubble-bot p-5 max-w-[90%] text-[15px] leading-relaxed font-medium">
+                        Hola. He ajustado mis sensores emocionales. 🧠✨<br><br>
+                        Ahora entiendo mejor los matices. Si te sientes mal, dímelo y buscaremos una solución juntos. ¿Cómo estás hoy?
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="absolute bottom-0 w-full p-5 bg-white/90 backdrop-blur-md border-t border-slate-50 z-10">
+            <div id="typing-indicator" class="hidden mb-3 ml-2">
+                <div class="bg-white border border-slate-100 px-3 py-2 rounded-2xl inline-block shadow-sm">
+                    <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+                </div>
+            </div>
+
+            <div class="relative flex items-center gap-2">
+                <input type="text" id="user-input" 
+                    class="flex-1 bg-slate-50 border-0 rounded-2xl px-5 py-4 text-slate-700 outline-none focus:ring-2 focus:ring-indigo-100 transition placeholder-slate-400 text-[15px] font-medium"
+                    placeholder="Escribe cómo te sientes..." autocomplete="off">
+                
+                <button onclick="handleMessage()" class="bg-slate-900 text-white p-4 rounded-2xl hover:bg-slate-800 transition active:scale-95 shadow-xl shadow-slate-200">
+                    <i data-lucide="arrow-up" size="20"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="sos-modal" class="hidden absolute inset-0 sos-overlay flex flex-col justify-end pb-8 px-6 animate-[fadeIn_0.3s_ease-out]">
+            <div class="bg-white w-full rounded-[36px] shadow-2xl p-8 border border-slate-100 relative">
+                <button onclick="toggleSOS()" class="absolute top-6 right-6 p-2 bg-slate-50 rounded-full hover:bg-slate-100 text-slate-400"><i data-lucide="x" size="20"></i></button>
+                
+                <div class="flex items-center gap-3 mb-2 text-red-600">
+                    <i data-lucide="shield-alert" size="28"></i>
+                    <h3 class="text-xl font-bold serif">Ayuda Inmediata</h3>
+                </div>
+                <p class="text-slate-500 text-sm mb-6 leading-relaxed">No tienes que pasar por esto en soledad. Hay personas esperando para escucharte ahora mismo.</p>
+                
+                <div class="space-y-3">
+                    <a href="tel:911" class="flex items-center gap-4 p-4 bg-red-50 rounded-2xl border border-red-100 hover:bg-red-100 transition group">
+                        <div class="p-3 bg-white rounded-full text-red-500 shadow-sm"><i data-lucide="phone" size="20"></i></div>
+                        <div>
+                            <p class="font-bold text-slate-800">Llamar al 911</p>
+                            <p class="text-xs text-red-500 font-medium">Emergencias 24/7</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // --- ESTADO ---
+        let riskScore = 15; // Empezamos bajo
+        const ui = {
+            input: document.getElementById('user-input'),
+            chat: document.getElementById('chat-feed'),
+            scroll: document.getElementById('scroll-content'),
+            typing: document.getElementById('typing-indicator'),
+            bar: document.getElementById('risk-bar'),
+            badge: document.getElementById('risk-badge'),
+            statusText: document.getElementById('status-text'),
+            sosModal: document.getElementById('sos-modal')
+        };
+
+        // --- DICCIONARIO INTELIGENTE ---
+        const keywords = {
+            critical: ['suicidio', 'morir', 'matarme', 'acabar con todo', 'adiós mundo', 'pastillas', 'cortarme', 'no quiero vivir'],
+            negative: ['mal', 'triste', 'ansiedad', 'miedo', 'solo', 'cansado', 'estrés', 'fatal', 'horrible', 'llorar', 'pánico', 'agobiado', 'feo', 'dolor'],
+            positive: ['bien', 'feliz', 'contento', 'mejor', 'tranquilo', 'calma', 'gracias', 'genial', 'excelente']
+        };
+
+        const exercises = {
+            anxiety: { title: "Respiración Táctica", desc: "Inhala 4s, sostén 4s, exhala 4s, sostén 4s.", icon: "wind" },
+            sadness: { title: "Diario de Gratitud", desc: "Nombra una pequeña cosa buena del día de hoy.", icon: "pen-tool" },
+            stress: { title: "Grounding Visual", desc: "Busca 3 objetos azules a tu alrededor ahora mismo.", icon: "eye" }
+        };
+
+        const responses = {
+            critical: "⚠️ Siento un dolor profundo en tus palabras. Eres importante y quiero que estés a salvo. He activado las opciones de ayuda inmediata. Por favor, úsalas.",
+            negative: [
+                "Siento mucho que te sientas así. 😔 Es válido tener días oscuros. ¿Quieres contarme qué detonó este sentimiento?",
+                "Entiendo esa sensación de malestar. A veces, simplemente reconocerlo es el primer paso para aliviar la carga.",
+                "Gracias por ser honesto conmigo. No estás solo en este sentimiento. Estoy aquí para escucharte."
+            ],
+            positive: [
+                "¡Qué alegría leer eso! ✨ Esos momentos de luz son vitales. Disfruta esa sensación.",
+                "Me encanta escuchar que estás bien. Mantener esa calma es un superpoder."
+            ],
+            neutral: [
+                "Te escucho atentamente. Cuéntame un poco más.",
+                "Entiendo. ¿Y cómo te hace sentir eso?"
+            ]
+        };
+
+        // --- PROCESAMIENTO ---
+        ui.input.addEventListener('keypress', (e) => { if(e.key === 'Enter') handleMessage(); });
+
+        function handleMessage() {
+            const text = ui.input.value.trim();
+            if (!text) return;
+
+            addBubble(text, 'user');
+            ui.input.value = '';
+            showTyping(true);
+
+            setTimeout(() => {
+                // 1. ANÁLISIS
+                const analysis = analyzeSentiment(text);
+                
+                // 2. ACTUALIZAR DASHBOARD (Lógica Corregida)
+                // Actualizamos el score global independientemente de la respuesta inmediata
+                updateRiskScore(analysis.scoreDelta); 
+                updateDashboardUI();
+
+                // 3. RESPONDER (Basado en el sentimiento del mensaje ACTUAL, no el histórico)
+                const reply = getResponse(analysis.type);
+                showTyping(false);
+                addBubble(reply, 'bot');
+
+                // 4. ACCIONES ESPECIALES
+                if (analysis.type === 'CRITICAL') {
+                    setTimeout(() => toggleSOS(true), 800);
+                    // Forzamos la barra al rojo si es crítico
+                    riskScore = 100; 
+                    updateDashboardUI();
+                } else if (analysis.exercise) {
+                    setTimeout(() => addCard(analysis.exercise), 600);
+                }
+
+            }, 1000);
+        }
+
+        function analyzeSentiment(text) {
+            const lower = text.toLowerCase();
+            
+            // Detección Crítica
+            if (keywords.critical.some(w => lower.includes(w))) {
+                return { type: 'CRITICAL', scoreDelta: 100, exercise: null };
+            }
+
+            // Detección Negativa (Aquí estaba el error antes)
+            if (keywords.negative.some(w => lower.includes(w))) {
+                // Determinamos qué ejercicio sugerir
+                let exercise = 'sadness'; 
+                if (lower.includes('ansiedad') || lower.includes('pánico') || lower.includes('miedo')) exercise = 'anxiety';
+                else if (lower.includes('estrés') || lower.includes('agobiado')) exercise = 'stress';
+
+                return { type: 'NEGATIVE', scoreDelta: 25, exercise: exercise };
+            }
+
+            // Detección Positiva
+            if (keywords.positive.some(w => lower.includes(w))) {
+                return { type: 'POSITIVE', scoreDelta: -15, exercise: null };
+            }
+
+            return { type: 'NEUTRAL', scoreDelta: 0, exercise: null };
+        }
+
+        function updateRiskScore(delta) {
+            riskScore = riskScore + delta;
+            // Límites (Clamping) entre 0 y 100
+            if (riskScore > 100) riskScore = 100;
+            if (riskScore < 5) riskScore = 5;
+        }
+
+        function getResponse(type) {
+            if (type === 'CRITICAL') return responses.critical;
+            if (type === 'NEGATIVE') return getRandom(responses.negative);
+            if (type === 'POSITIVE') return getRandom(responses.positive);
+            return getRandom(responses.neutral);
+        }
+
+        function getRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        // --- UI UPDATES ---
+        function updateDashboardUI() {
+            ui.bar.style.width = `${riskScore}%`;
+            
+            let status = "Calma";
+            let color = "bg-emerald-400";
+            let badgeClass = "bg-emerald-50 text-emerald-600 border-emerald-100";
+            let dotColor = "bg-emerald-500";
+            let badgeText = "Estable";
+
+            if (riskScore >= 80) {
+                status = "ALERTA";
+                color = "bg-red-500";
+                badgeClass = "bg-red-50 text-red-600 border-red-100";
+                dotColor = "bg-red-500 animate-ping";
+                badgeText = "Crítico";
+            } else if (riskScore >= 40) {
+                status = "Inquietud";
+                color = "bg-amber-400";
+                badgeClass = "bg-amber-50 text-amber-600 border-amber-100";
+                dotColor = "bg-amber-500";
+                badgeText = "Atención";
+            }
+
+            // Aplicar estilos
+            ui.bar.className = `h-full rounded-full transition-all duration-1000 ${color}`;
+            ui.statusText.textContent = status;
+            ui.badge.className = `px-3 py-1.5 rounded-full text-[10px] font-bold border flex items-center gap-1.5 transition-colors duration-500 ${badgeClass}`;
+            ui.badge.innerHTML = `<span class="relative flex h-2 w-2"><span class="${dotColor} absolute inline-flex h-full w-full rounded-full opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 ${dotColor.replace('animate-ping', '')}"></span></span> ${badgeText}`;
+        }
+
+        function addBubble(text, sender) {
+            const div = document.createElement('div');
+            div.className = `flex flex-col ${sender === 'user' ? 'items-end' : 'items-start'} fade-in mb-4`;
+            
+            if (sender === 'bot') {
+                div.innerHTML = `
+                    <div class="flex items-center gap-2 mb-1.5 pl-1"><span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Serenia AI</span></div>
+                    <div class="bubble-bot p-4 max-w-[85%] text-[15px] leading-relaxed font-medium shadow-sm">${text}</div>
+                `;
+            } else {
+                div.innerHTML = `<div class="bubble-user p-4 max-w-[85%] text-[15px] leading-relaxed shadow-md font-medium">${text}</div>`;
+            }
+            ui.chat.appendChild(div);
+            scrollToBottom();
+        }
+
+        function addCard(type) {
+            const data = exercises[type];
+            if(!data) return;
+
+            const div = document.createElement('div');
+            div.className = "w-full max-w-[90%] mb-4 fade-in";
+            div.innerHTML = `
+                <div class="smart-card">
+                    <div class="flex items-center gap-3 mb-2">
+                        <div class="p-2 bg-indigo-50 rounded-full text-indigo-600"><i data-lucide="${data.icon}" size="18"></i></div>
+                        <h4 class="font-bold text-slate-700 text-sm serif">${data.title}</h4>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium">${data.desc}</p>
+                </div>
+            `;
+            ui.chat.appendChild(div);
+            lucide.createIcons();
+            scrollToBottom();
+        }
+
+        function toggleSOS(forceOpen = false) {
+            if (forceOpen) ui.sosModal.classList.remove('hidden');
+            else ui.sosModal.classList.toggle('hidden');
+        }
+
+        function showTyping(show) {
+            ui.typing.style.display = show ? 'block' : 'none';
+            scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            ui.scroll.scrollTo({ top: ui.scroll.scrollHeight, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
